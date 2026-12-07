@@ -1,0 +1,16 @@
+results/*
+# the trained selector (both stages) is committed, via Git LFS (.gitattributes); nothing else under results/
+!results/encoders/
+results/encoders/*
+!results/encoders/evb/
+!results/encoders/rrevb2/
+results/encoders/*/*
+!results/encoders/*/selector.pt
+!results/encoders/*/selector.json
+data/
+.venv/
+.hf_cache/
+__pycache__/
+*.pyc
+*.out
+.DS_Store

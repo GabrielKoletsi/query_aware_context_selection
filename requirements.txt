@@ -1,0 +1,10 @@
+# torch is installed separately with the CUDA wheel index (slurm/setup.sh)
+transformers==5.22.1
+pyarrow
+huggingface_hub
+flash-linear-attention; sys_platform == "linux"  # Triton kernels for the Gated DeltaNet layers (torch fallback is slow)
+numpy
+pandas
+matplotlib
+accelerate
+rich  # qkvsel.demo grid's live view

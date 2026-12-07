@@ -7,7 +7,7 @@ repository reproduces the report's results. The full research log, with every ex
 
 ## Requirements
 
-- Linux, Python >= 3.10, [Git LFS](https://git-lfs.com) (the trained selector and the evaluation sets, ~1.4 GB)
+- Linux, Python >= 3.10 (`setup.sh` fetches Python 3.12 itself if yours is older), [Git LFS](https://git-lfs.com) (the trained selector and the evaluation sets, ~1.4 GB)
 - NVIDIA GPU(s) with bf16 (compute capability >= 8.0). We used A100 80GB; a 128k-token context needs most of it.
 - ~20 GB of disk
 

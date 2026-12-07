@@ -4,14 +4,27 @@
 # 1. fetches the trained selector and the evaluation sets (Git LFS) and unpacks the sets into data/
 # 2. creates .venv with the pinned packages (requirements.txt)
 # 3. downloads the reader (Qwen/Qwen3.5-4B) and the selector's backbone into .hf_cache/ (~9 GB), at the revisions we used
-# Override PYTHON=/path/to/python3 (3.10 or newer) or HF_HOME=/path to put the model cache elsewhere.
+# The results ran on Python 3.12. If python3 is older than 3.10 (and PYTHON is not set), a standalone Python 3.12 is
+# fetched with uv into your home directory (no root needed). Override PYTHON=/path/to/python3 (3.10 or newer) or
+# HF_HOME=/path to put the model cache elsewhere.
 set -eu
 cd "$(dirname "$0")"
 PYTHON="${PYTHON:-python3}"
 export HF_HOME="${HF_HOME:-$PWD/.hf_cache}"
 
-"$PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null \
-    || { echo "need Python >= 3.10 (found: $("$PYTHON" --version 2>&1)); set PYTHON=..."; exit 1; }
+new_enough() { "$1" -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; }
+if ! new_enough "$PYTHON"; then
+    echo "$PYTHON is $("$PYTHON" --version 2>&1) (need >= 3.10): fetching Python 3.12 with uv"
+    UV=""
+    if python3 -m pip install --user --quiet uv 2>/dev/null; then UV="python3 -m uv"
+    elif curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh > /dev/null; then UV="$HOME/.local/bin/uv"
+    fi
+    [ -n "$UV" ] || { echo "could not install uv; install Python >= 3.10 and rerun with PYTHON=/path/to/python3"; exit 1; }
+    $UV python install 3.12
+    PYTHON="$($UV python find 3.12)"
+    new_enough "$PYTHON" || { echo "no usable Python 3.12 from uv; rerun with PYTHON=/path/to/python3"; exit 1; }
+fi
+echo "Python: $PYTHON ($("$PYTHON" --version 2>&1))"
 git lfs version > /dev/null 2>&1 \
     || { echo "need Git LFS (https://git-lfs.com) for the selector and the data; install it and rerun"; exit 1; }
 

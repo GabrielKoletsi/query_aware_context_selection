@@ -22,6 +22,7 @@ else mapfile -t GPUS < <(seq 0 $(($(nvidia-smi -L | wc -l) - 1))); fi
 NGPU=${#GPUS[@]}
 LIM=()
 [ -n "${LIMIT:-}" ] && LIM=(--limit "$LIMIT")
+[ -x "$PY" ] || { echo "no .venv here: run bash setup.sh first (it must finish with 'setup done')"; exit 1; }
 mkdir -p "$OUT"
 "$PY" -c "import torch; assert torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8, \
 'needs a CUDA GPU with bf16 (A100 or newer)'; print(torch.cuda.get_device_name(0), 'x', torch.cuda.device_count())"

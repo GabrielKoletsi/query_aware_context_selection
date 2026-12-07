@@ -7,7 +7,8 @@ repository reproduces the report's results. The full research log, with every ex
 
 ## Requirements
 
-- Linux, Python >= 3.10 (`setup.sh` fetches Python 3.12 itself if yours is older), [Git LFS](https://git-lfs.com) (the trained selector and the evaluation sets, ~1.4 GB)
+- Linux with `git`, `curl` and internet access for `setup.sh`. It installs anything missing into your home
+  directory: Python 3.12 (if yours is older than 3.10) and Git LFS (for the selector and the evaluation sets, ~1.4 GB).
 - NVIDIA GPU(s) with bf16 (compute capability >= 8.0). We used A100 80GB; a 128k-token context needs most of it.
 - ~20 GB of disk
 
@@ -19,7 +20,7 @@ bash setup.sh             # environment, selector + data (LFS), Qwen3.5-4B and t
 bash run_benchmarks.sh    # Table 1 and Table 3; one shard per GPU
 ```
 
-`setup.sh` needs internet; `run_benchmarks.sh` does not. The tables are printed and written to `results/repro/`.
+`setup.sh` fetches everything (selector, evaluation sets, models, packages); `run_benchmarks.sh` needs no internet. The tables are printed and written to `results/repro/`.
 
 - **Quick check:** `LIMIT=20 bash run_benchmarks.sh` runs the first 20 questions of each file: the same pipeline,
   with much wider confidence intervals.

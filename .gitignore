@@ -8,8 +8,15 @@ results/encoders/*/*
 !results/encoders/*/selector.pt
 !results/encoders/*/selector.json
 data/*
-# the evaluation sets are built from their public sources by setup.sh and checked against this file
+# the evaluation sets are committed gzipped via Git LFS (.gitattributes); setup.sh unpacks them and checks them
+# against data/SHA256SUMS
 !data/SHA256SUMS
+!data/test/
+!data/lme/
+data/test/*
+data/lme/*
+!data/test/*.gz
+!data/lme/*.gz
 .venv/
 .hf_cache/
 __pycache__/

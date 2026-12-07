@@ -1,6 +1,7 @@
 #!/bin/bash
-# Builds the evaluation sets from their public sources (called by setup.sh, which then checks them against
-# data/SHA256SUMS). The datasets are read at the revisions in qkvsel/data.py (REVISIONS).
+# Optional: how the evaluation sets were built from their public sources (setup.sh uses the prebuilt copies in the
+# repository). The datasets are read at the revisions in qkvsel/data.py (REVISIONS); compare the output with
+# sha256sum -c data/SHA256SUMS.
 #   bash scripts/build_data.sh          (CPU only, needs internet for the downloads; ~32 GB RAM, about an hour)
 # The held-out HotpotQA set (data/test) excludes the questions of the development set (data/big), so that is built
 # first; the seeds are those of the report's sets.

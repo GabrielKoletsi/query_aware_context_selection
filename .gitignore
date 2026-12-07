@@ -7,7 +7,14 @@ results/encoders/*
 results/encoders/*/*
 !results/encoders/*/selector.pt
 !results/encoders/*/selector.json
-data/
+data/*
+# the evaluation sets are committed gzipped, via Git LFS (.gitattributes); setup.sh unpacks them in place
+!data/test/
+!data/lme/
+data/test/*
+data/lme/*
+!data/test/*.gz
+!data/lme/*.gz
 .venv/
 .hf_cache/
 __pycache__/

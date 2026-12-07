@@ -1,7 +1,7 @@
 """Benchmarks: RULER-style synthetic tasks at fixed context lengths, and LongBench v2 (multiple choice).
 
     python -m qkvsel.data --download_only                          # login node: fill the HF cache
-    python -m qkvsel.data --lengths 32768 65536 131072 --n 50     # build the jsonl files (slurm/prep.sbatch)
+    python -m qkvsel.data --lengths 32768 65536 131072 --n 50     # build the jsonl files
 
 writes data/ruler_<task>_<length>.jsonl and data/longbench_v2.jsonl. Each line is one sample:
     context        text cached once (the part that gets windowed)

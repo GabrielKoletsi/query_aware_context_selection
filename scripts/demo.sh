@@ -1,17 +1,17 @@
 #!/bin/bash
 # Presentation demo: the 4B served normally (left) and behind the selector (right), side by side in tmux.
 #
-#   bash slurm/demo.sh start     # 3 RTX 5000s: normal 4B :8000 | reader 4B :8001 | selector proxy :8100; waits until up
-#   bash slurm/demo.sh status    # the three servers, and how many 128k chats a 4B's KV cache holds
-#   bash slurm/demo.sh single [k]  # one user, one 128k chat history, the same question on both sides (k: which sample)
-#   bash slurm/demo.sh batch     # 24 users, each with their own 128k history, one arriving every 0.5 s
-#   bash slurm/demo.sh users     # 12 users x 3 questions in rounds (prefix cache on: it helps only while resident)
-#   bash slurm/demo.sh cached    # one user, 5 questions on the same history, 15 s apart (the prefix cache's best case)
-#   bash slurm/demo.sh ask [k]   # type your own questions about one 128k history (k); both answer side by side
-#   bash slurm/demo.sh mixed [k] [n]  # ask, on history k with the evidence of n more dataset questions put in it
-#   bash slurm/demo.sh sweep     # load sweep, both sides at once, no display (~30-45 min; run before the talk)
-#   bash slurm/demo.sh table     # the sweep's table
-#   bash slurm/demo.sh stop
+#   bash scripts/demo.sh start     # 3 RTX 5000s: normal 4B :8000 | reader 4B :8001 | selector proxy :8100; waits until up
+#   bash scripts/demo.sh status    # the three servers, and how many 128k chats a 4B's KV cache holds
+#   bash scripts/demo.sh single [k]  # one user, one 128k chat history, the same question on both sides (k: which sample)
+#   bash scripts/demo.sh batch     # 24 users, each with their own 128k history, one arriving every 0.5 s
+#   bash scripts/demo.sh users     # 12 users x 3 questions in rounds (prefix cache on: it helps only while resident)
+#   bash scripts/demo.sh cached    # one user, 5 questions on the same history, 15 s apart (the prefix cache's best case)
+#   bash scripts/demo.sh ask [k]   # type your own questions about one 128k history (k); both answer side by side
+#   bash scripts/demo.sh mixed [k] [n]  # ask, on history k with the evidence of n more dataset questions put in it
+#   bash scripts/demo.sh sweep     # load sweep, both sides at once, no display (~30-45 min; run before the talk)
+#   bash scripts/demo.sh table     # the sweep's table
+#   bash scripts/demo.sh stop
 #
 # Every scene first empties both 4Bs' prefix caches, so it starts cold however often it is rerun. In a scene: the
 # panes end with "press Enter"; Ctrl-b d leaves tmux, `tmux kill-session -t qkv` closes it.
@@ -41,7 +41,7 @@ reset_caches() {
 pair() {  # pair "<scene title>" <grid args shared by both sides...>
     local title=$1; shift
     local n; n=$(node)
-    up || { echo "servers not up: bash slurm/demo.sh start"; exit 1; }
+    up || { echo "servers not up: bash scripts/demo.sh start"; exit 1; }
     [ "$NO_RESET" = 1 ] || reset_caches
     local left=("$PY" -m qkvsel.demo grid --url "http://$n:8000" "$@" --screen --title "Full context | $title")
     local right=("$PY" -m qkvsel.demo grid --url "http://$n:8100" --metrics "http://$n:8001" "$@" --screen
@@ -108,18 +108,18 @@ open('results/demo_doc.txt', 'w').write(s['context']); open('results/demo_q.txt'
         "Which places have I traveled to or planned to visit?" "What hobbies have I mentioned?" \
         "What have I bought recently?" --n 5 --every 15 --max_tokens 100 --lines 3 ;;
 ask)  # one terminal, no tmux; the full side reads each history once and answers from its prefix cache
-    up || { echo "servers not up: bash slurm/demo.sh start"; exit 1; }
+    up || { echo "servers not up: bash scripts/demo.sh start"; exit 1; }
     n=$(node)
     $PY -m qkvsel.demo ask --full "http://$n:8000" --sel "http://$n:8100" --sel_reader "http://$n:8001" \
         --data "${DATA:-data/lme/lme_ssu_131072.jsonl}" --skip "${2:-5}" --max_tokens "${MAXTOK:-300}" ;;
 mixed)  # one 128k history that answers 1 + n dataset questions (listed with their answers; type a number to ask one)
-    up || { echo "servers not up: bash slurm/demo.sh start"; exit 1; }
+    up || { echo "servers not up: bash scripts/demo.sh start"; exit 1; }
     n=$(node)
     $PY -m qkvsel.demo mix --k "${2:-5}" --n "${3:-12}" --out results/demo_mix.jsonl > /dev/null || exit 1
     $PY -m qkvsel.demo ask --full "http://$n:8000" --sel "http://$n:8100" --sel_reader "http://$n:8001" \
         --data results/demo_mix.jsonl --max_tokens "${MAXTOK:-300}" ;;
 sweep)
-    up || { echo "servers not up: bash slurm/demo.sh start"; exit 1; }
+    up || { echo "servers not up: bash scripts/demo.sh start"; exit 1; }
     n=$(node); k=0
     for g in 20 10 6 4 3 2; do  # mean gap between arrivals (s): 3 to 30 chats per minute
         reset_caches

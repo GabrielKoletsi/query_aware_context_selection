@@ -31,6 +31,7 @@ git lfs version > /dev/null 2>&1 \
 # 1. selector + evaluation sets
 git lfs install --local > /dev/null
 git lfs pull
+shopt -s nullglob  # no sets pulled: the check at the end says what is missing
 for f in data/*/*.gz; do
     [ -f "${f%.gz}" ] || gunzip -k "$f"
 done
@@ -53,7 +54,7 @@ fetch Alibaba-NLP/gte-reranker-modernbert-base f7481e6055501a30fb19d090657df9ec1
 
 # check
 for f in results/encoders/evb/selector.pt results/encoders/rrevb2/selector.pt data/test/spans.json data/lme/spans.json; do
-    [ -s "$f" ] || { echo "missing: $f"; exit 1; }
+    [ -s "$f" ] || { echo "missing: $f (git lfs pull; is it pushed?)"; exit 1; }
 done
 [ "$(stat -c %s results/encoders/rrevb2/selector.pt)" -gt 1000000 ] \
     || { echo "results/encoders/*/selector.pt are LFS pointers: run git lfs pull"; exit 1; }

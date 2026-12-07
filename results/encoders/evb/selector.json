@@ -1,0 +1,26 @@
+{
+ "backbone": "Alibaba-NLP/gte-reranker-modernbert-base",
+ "trust_remote_code": false,
+ "window": 8000,
+ "target": "gold_ig",
+ "ev_mix": 1.0,
+ "ev_balance": "piece",
+ "unit": "sent",
+ "head": {
+  "type": "linear"
+ },
+ "sp_weight": 0.0,
+ "step": 9506,
+ "stage1": null,
+ "short_tokens": null,
+ "val_loss": 1.729370274874774,
+ "recall": {
+  "keep@cp0.9": 0.00811665025345465,
+  "sp@0.03": 0.9706622592111429,
+  "sp@0.1": 0.9948173882563909,
+  "sp@cp0.9": 0.9092094769577185,
+  "target@0.03": 0.9733518518518519,
+  "target@0.1": 0.9949047619047617
+ },
+ "n_train": 38025
+}

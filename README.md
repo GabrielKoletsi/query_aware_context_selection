@@ -51,9 +51,9 @@ git lfs pull    # selector.pt files are ~130-byte pointers until this has run
 ```
 
 **Models from the Hugging Face Hub** (downloaded by `slurm/setup.sh`, not stored here): the reader
-[`Qwen/Qwen3.5-4B`](https://huggingface.co/Qwen/Qwen3.5-4B) (revision `TODO`) and the selector's backbone
+[`Qwen/Qwen3.5-4B`](https://huggingface.co/Qwen/Qwen3.5-4B) (revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`) and the selector's backbone
 [`Alibaba-NLP/gte-reranker-modernbert-base`](https://huggingface.co/Alibaba-NLP/gte-reranker-modernbert-base)
-(revision `TODO`), whose config and tokenizer the selector loads.
+(revision `f7481e6055501a30fb19d090657df9ec1f79ab2c`), whose config and tokenizer the selector loads.
 
 ## Reproducing the headline result (report Table 1)
 

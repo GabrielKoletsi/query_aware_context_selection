@@ -1,8 +1,9 @@
 #!/bin/bash
-# Optional: rebuilds the evaluation sets from their public sources instead of using the copies in data/ (Git LFS).
-#   bash scripts/build_data.sh          (CPU only, needs internet for the downloads; ~16 GB RAM, about an hour)
+# Builds the evaluation sets from their public sources (called by setup.sh, which then checks them against
+# data/SHA256SUMS). The datasets are read at the revisions in qkvsel/data.py (REVISIONS).
+#   bash scripts/build_data.sh          (CPU only, needs internet for the downloads; ~32 GB RAM, about an hour)
 # The held-out HotpotQA set (data/test) excludes the questions of the development set (data/big), so that is built
-# first; the seeds are those of the report's sets. Upstream dataset changes could still make the files differ.
+# first; the seeds are those of the report's sets.
 set -eu
 cd "$(dirname "$0")/.."
 export HF_HOME="${HF_HOME:-$PWD/.hf_cache}" PYTHONPATH="$PWD"

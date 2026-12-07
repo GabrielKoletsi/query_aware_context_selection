@@ -113,11 +113,18 @@ WIKITEXT = ("Salesforce/wikitext", "wikitext-103-raw-v1/train-00000-of-00002.par
 HOTPOT = ("hotpotqa/hotpot_qa", "distractor/validation-00000-of-00001.parquet")
 HOTPOT_TRAIN = ("hotpotqa/hotpot_qa", "distractor/train-00000-of-00002.parquet")  # ~45k questions, for selector training
 LONGBENCH = ("zai-org/LongBench-v2", "data.json")
+# The dataset revisions the report's evaluation sets were built from, so a rebuild reads the same files
+# (setup.sh checks the built sets against data/SHA256SUMS). Datasets not listed here are read at their latest revision.
+REVISIONS = {
+    "Salesforce/wikitext": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "hotpotqa/hotpot_qa": "1908d6afbbead072334abe2965f91bd2709910ab",
+    "xiaowu0162/longmemeval-cleaned": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+}
 
 
 def hub_file(spec):
     from huggingface_hub import hf_hub_download
-    return hf_hub_download(spec[0], spec[1], repo_type="dataset")
+    return hf_hub_download(spec[0], spec[1], repo_type="dataset", revision=REVISIONS.get(spec[0]))
 
 
 def read_parquet(spec, columns=None):

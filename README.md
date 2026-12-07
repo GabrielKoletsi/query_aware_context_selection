@@ -8,19 +8,21 @@ repository reproduces the report's results. The full research log, with every ex
 ## Requirements
 
 - Linux with `git`, `curl` and internet access for `setup.sh`. It installs anything missing into your home
-  directory: Python 3.12 (if yours is older than 3.10) and Git LFS (for the selector and the evaluation sets, ~1.4 GB).
+  directory: Python 3.12 (if yours is older than 3.10) and Git LFS (for the trained selector, ~1.2 GB).
 - NVIDIA GPU(s) with bf16 (compute capability >= 8.0). We used A100 80GB; a 128k-token context needs most of it.
-- ~20 GB of disk
+- ~25 GB of disk; ~32 GB of RAM while `setup.sh` builds the evaluation sets
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/GabrielKoletsi/query_aware_context_selection.git && cd query_aware_context_selection
-bash setup.sh             # environment, selector + data (LFS), Qwen3.5-4B and the encoder backbone at fixed revisions
+bash setup.sh             # environment, selector (LFS), models and evaluation sets, all at fixed revisions
 bash run_benchmarks.sh    # Table 1 and Table 3; one shard per GPU
 ```
 
-`setup.sh` fetches everything (selector, evaluation sets, models, packages); `run_benchmarks.sh` needs no internet. The tables are printed and written to `results/repro/`.
+`setup.sh` fetches everything and builds the evaluation sets from their public sources (HotpotQA, LongMemEval-S,
+WikiText-103, at the revisions we used), then checks them byte for byte against `data/SHA256SUMS`, the report's sets.
+`run_benchmarks.sh` needs no internet. The tables are printed and written to `results/repro/`.
 
 - **Quick check:** `LIMIT=20 bash run_benchmarks.sh` runs the first 20 questions of each file: the same pipeline,
   with much wider confidence intervals.
@@ -51,7 +53,6 @@ attention only (within ~3 points of full: the gain comes from reading only the s
 ## Optional
 
 ```bash
-bash scripts/build_data.sh       # rebuild data/test and data/lme from the public sources instead of the LFS copies
 bash scripts/train_selector.sh   # retrain the selector (~100-150 A100-hours) into results/encoders/new_*
 for t in tests/*.py; do .venv/bin/python $t || echo "FAILED $t"; done   # plumbing tests with a tiny random model
 ```

@@ -4,10 +4,11 @@
 #   bash setup.sh
 # 1. Python >= 3.10 (if python3 is older: a standalone Python 3.12, the version the results ran on, via uv) and
 #    Git LFS (if missing: the official binary, into ~/.local/bin)
-# 2. the trained selector (both stages) and the evaluation sets, from this repository (Git LFS); the sets are unpacked
-#    into data/. If the sets are not in the repository, they are built from their public sources instead (~1 h, CPU).
+# 2. the trained selector (both stages), from this repository (Git LFS)
 # 3. .venv with the pinned packages (requirements.txt: torch for CUDA 12.6, transformers, flash-linear-attention, ...)
 # 4. the reader (Qwen/Qwen3.5-4B) and the selector's backbone, into .hf_cache/ (~9 GB), at the revisions we used
+# 5. the evaluation sets, built from their public sources (HotpotQA, LongMemEval, WikiText at the revisions we used;
+#    ~1 h of CPU, ~32 GB RAM) and checked byte for byte against data/SHA256SUMS, the sets of the report
 # Overrides: PYTHON=/path/to/python3 (3.10 or newer), HF_HOME=/path for the model cache.
 set -eu
 cd "$(dirname "$0")"
@@ -39,13 +40,9 @@ if ! git lfs version > /dev/null 2>&1; then
 fi
 echo "$(git lfs version)"
 
-# 2. selector + evaluation sets
+# 2. selector
 git lfs install --local > /dev/null
 git lfs pull
-shopt -s nullglob
-for f in data/*/*.gz; do
-    [ -f "${f%.gz}" ] || gunzip -k "$f"
-done
 
 # 3. Python environment
 [ -x .venv/bin/python ] || "$PYTHON" -m venv .venv
@@ -63,10 +60,17 @@ fetch() {
 fetch Qwen/Qwen3.5-4B 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
 fetch Alibaba-NLP/gte-reranker-modernbert-base f7481e6055501a30fb19d090657df9ec1f79ab2c
 
-# the evaluation sets, if the repository did not carry them
-if [ ! -s data/test/spans.json ] || [ ! -s data/lme/spans.json ]; then
-    echo "evaluation sets not in the repository: building them from the public sources (scripts/build_data.sh)"
+# 5. evaluation sets (skipped when they are already built and match)
+if ! sha256sum --quiet -c data/SHA256SUMS > /dev/null 2>&1; then
+    echo "building the evaluation sets from their public sources (scripts/build_data.sh, ~1 h)"
     bash scripts/build_data.sh
+    if sha256sum --quiet -c data/SHA256SUMS; then
+        echo "evaluation sets: identical to the report's (data/SHA256SUMS)"
+    else
+        echo "WARNING: the files above differ from the report's sets; results will not match the report exactly"
+    fi
+else
+    echo "evaluation sets: already built, identical to the report's"
 fi
 
 # check

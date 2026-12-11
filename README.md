@@ -2,8 +2,7 @@
 
 COMP 7116 final project. A small encoder reads a long chat history and the question, and picks the sentences the
 question needs (at most 4,096 tokens). An unmodified Qwen3.5-4B then reads only those, with contiguous positions. This
-repository reproduces the report's results. The full research log, with every experiment, is at
-<https://github.com/GabrielKoletsi/QKV_cache_selection>.
+repository reproduces the report's results.
 
 ## Requirements
 

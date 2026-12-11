@@ -60,5 +60,4 @@ for t in tests/*.py; do .venv/bin/python $t || echo "FAILED $t"; done   # plumbi
 
 ## AI use
 
-\[TODO: which foundation-model tools you used, for what (e.g. writing and debugging code and scripts, drafting
-documentation), and that you checked the results. The report must carry the same statement.\]
+Claude code was used to write code and aid with writting documents. 
